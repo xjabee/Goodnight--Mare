@@ -1,0 +1,39 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/boss_slime.gd" id="1_7lci5"]
+[ext_resource type="PackedScene" path="res://scenes/courage_orb.tscn" id="2_vd2mp"]
+[ext_resource type="SpriteFrames" path="res://resources/slime_frames.tres" id="3_r3e0i"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1vp13"]
+resource_local_to_scene = true
+size = Vector2(552.96, 430.08002)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hrocv"]
+resource_local_to_scene = true
+size = Vector2(552.96, 430.08002)
+
+[node name="BossSlime" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 5
+script = ExtResource("1_7lci5")
+hp = 35
+jump_force = 10.0
+activate_distance = 20.0
+jump_slope = 0.001
+courage_scene = ExtResource("2_vd2mp")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+scale = Vector2(15.36, 15.36)
+sprite_frames = ExtResource("3_r3e0i")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="Body" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_1vp13")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 8
+collision_mask = 2
+
+[node name="Shape" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("RectangleShape2D_hrocv")

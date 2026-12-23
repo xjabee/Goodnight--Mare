@@ -1,0 +1,28 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/end_zone.gd" id="1_lprhx"]
+[ext_resource type="SpriteFrames" path="res://resources/portal_frames.tres" id="2_uo444"]
+[ext_resource type="Texture2D" path="res://assets/sprites/light_portal.png" id="3_k78pt"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5ygls"]
+size = Vector2(32, 91.152)
+
+[node name="EndZone" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_lprhx")
+
+[node name="Portal" type="AnimatedSprite2D" parent="."]
+position = Vector2(-4.896, 69.376)
+scale = Vector2(2.604, 2.766)
+sprite_frames = ExtResource("2_uo444")
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_5ygls")
+
+[node name="Light" type="PointLight2D" parent="."]
+position = Vector2(19.2, 2.112)
+color = Color(0, 0.353, 1, 1)
+energy = 5.0
+texture = ExtResource("3_k78pt")
+texture_scale = 1.275

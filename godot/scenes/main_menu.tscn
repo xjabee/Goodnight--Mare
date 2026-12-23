@@ -1,0 +1,129 @@
+[gd_scene load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://scripts/main_menu.gd" id="1_rtw2f"]
+[ext_resource type="Texture2D" path="res://assets/ui/menu_cover.png" id="2_oa1go"]
+[ext_resource type="Texture2D" path="res://assets/ui/menu_title.png" id="3_tbmy8"]
+[ext_resource type="Texture2D" path="res://assets/ui/menu_select.png" id="4_jk1qb"]
+[ext_resource type="FontFile" path="res://assets/fonts/danger_night.otf" id="5_5dd4i"]
+[ext_resource type="FontFile" path="res://assets/fonts/liberation_sans.ttf" id="6_lgwnu"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_flqon"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_rcqid"]
+texture = ExtResource("4_jk1qb")
+modulate_color = Color(0.36, 0.36, 0.36, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_1ajci"]
+texture = ExtResource("4_jk1qb")
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_7b55j"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5pajh"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_j7ex8"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_a8gd2"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_hstxw"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_8egab"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_gw5y6"]
+
+[node name="MainMenu" type="Control"]
+texture_filter = 2
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_rtw2f")
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("2_oa1go")
+expand_mode = 1
+
+[node name="Title" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 799.0
+offset_top = 17.5
+offset_right = 1861.0
+offset_bottom = 494.5
+mouse_filter = 2
+texture = ExtResource("3_tbmy8")
+expand_mode = 1
+
+[node name="NewGame" type="Button" parent="."]
+layout_mode = 0
+offset_left = 1446.9601
+offset_top = 356.96
+offset_right = 1831.1201
+offset_bottom = 516.95996
+theme_override_styles/normal = SubResource("StyleBoxEmpty_flqon")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_rcqid")
+theme_override_styles/hover = SubResource("StyleBoxTexture_1ajci")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_7b55j")
+theme_override_styles/focus = SubResource("StyleBoxTexture_1ajci")
+theme_override_fonts/font = ExtResource("5_5dd4i")
+theme_override_font_sizes/font_size = 110
+text = "New Game"
+
+[node name="Continue" type="Button" parent="."]
+layout_mode = 0
+offset_left = 1481.5776
+offset_top = 516.96
+offset_right = 1823.0176
+offset_bottom = 676.96
+theme_override_styles/normal = SubResource("StyleBoxEmpty_5pajh")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_rcqid")
+theme_override_styles/hover = SubResource("StyleBoxTexture_1ajci")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_j7ex8")
+theme_override_styles/focus = SubResource("StyleBoxTexture_1ajci")
+theme_override_fonts/font = ExtResource("5_5dd4i")
+theme_override_font_sizes/font_size = 110
+text = "Continue"
+
+[node name="Options" type="Button" parent="."]
+layout_mode = 0
+offset_left = 1508.1152
+offset_top = 676.96
+offset_right = 1822.9952
+offset_bottom = 836.96
+theme_override_styles/normal = SubResource("StyleBoxEmpty_a8gd2")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_rcqid")
+theme_override_styles/hover = SubResource("StyleBoxTexture_1ajci")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_hstxw")
+theme_override_styles/focus = SubResource("StyleBoxTexture_1ajci")
+theme_override_fonts/font = ExtResource("5_5dd4i")
+theme_override_font_sizes/font_size = 110
+text = "Options"
+
+[node name="Exit" type="Button" parent="."]
+layout_mode = 0
+offset_left = 1607.8656
+offset_top = 824.48
+offset_right = 1823.0016
+offset_bottom = 984.48
+theme_override_styles/normal = SubResource("StyleBoxEmpty_8egab")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_rcqid")
+theme_override_styles/hover = SubResource("StyleBoxTexture_1ajci")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_gw5y6")
+theme_override_styles/focus = SubResource("StyleBoxTexture_1ajci")
+theme_override_fonts/font = ExtResource("5_5dd4i")
+theme_override_font_sizes/font_size = 110
+text = "Exit"
+
+[node name="Version" type="Label" parent="."]
+layout_mode = 0
+offset_left = 1280.0
+offset_top = 1000.0
+offset_right = 1905.0
+offset_bottom = 1070.0
+theme_override_fonts/font = ExtResource("6_lgwnu")
+theme_override_font_sizes/font_size = 30
+text = "Beta branch build 0.05"
+horizontal_alignment = 2
+vertical_alignment = 2

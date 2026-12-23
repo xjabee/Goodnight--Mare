@@ -1,0 +1,46 @@
+[gd_resource type="SpriteFrames" load_steps=7 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/portal.png" id="1_s7g4b"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_of2hr"]
+atlas = ExtResource("1_s7g4b")
+region = Rect2(0, 0, 40, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b2qn7"]
+atlas = ExtResource("1_s7g4b")
+region = Rect2(40, 0, 40, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_24m2r"]
+atlas = ExtResource("1_s7g4b")
+region = Rect2(80, 0, 40, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yiag2"]
+atlas = ExtResource("1_s7g4b")
+region = Rect2(120, 0, 40, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_trq0f"]
+atlas = ExtResource("1_s7g4b")
+region = Rect2(160, 0, 40, 96)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_of2hr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b2qn7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_24m2r")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yiag2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_trq0f")
+}],
+"loop": true,
+"name": &"default",
+"speed": 10.0
+}]

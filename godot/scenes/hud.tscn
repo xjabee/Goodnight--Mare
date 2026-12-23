@@ -1,0 +1,98 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/hud.gd" id="1_uo2fv"]
+[ext_resource type="SpriteFrames" path="res://resources/vial_frames.tres" id="2_047uy"]
+[ext_resource type="SpriteFrames" path="res://resources/hearts_frames.tres" id="3_5pdws"]
+[ext_resource type="FontFile" path="res://assets/fonts/liberation_sans.ttf" id="4_hd3ao"]
+[ext_resource type="Texture2D" path="res://assets/ui/controls.png" id="5_0i1j5"]
+
+[node name="HUD" type="CanvasLayer"]
+process_mode = 3
+script = ExtResource("1_uo2fv")
+
+[node name="Vial" type="AnimatedSprite2D" parent="."]
+process_mode = 1
+position = Vector2(42, 47)
+scale = Vector2(2.77, 2.77)
+sprite_frames = ExtResource("2_047uy")
+animation = &"3"
+autoplay = "3"
+centered = false
+
+[node name="Hearts" type="AnimatedSprite2D" parent="."]
+process_mode = 1
+position = Vector2(232, 83)
+scale = Vector2(2.77, 2.77)
+sprite_frames = ExtResource("3_5pdws")
+animation = &"5"
+autoplay = "5"
+centered = false
+
+[node name="HealPrompt" type="Label" parent="."]
+offset_left = 81.0
+offset_top = 103.0
+offset_right = 181.0
+offset_bottom = 203.0
+theme_override_fonts/font = ExtResource("4_hd3ao")
+theme_override_font_sizes/font_size = 25
+text = "Press E
+To Heal"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Controls" type="TextureRect" parent="."]
+offset_left = 1684.5
+offset_top = 819.7
+offset_right = 1879.5
+offset_bottom = 1049.7
+texture = ExtResource("5_0i1j5")
+expand_mode = 1
+
+[node name="Pause" type="ColorRect" parent="."]
+visible = false
+offset_left = 228.5
+offset_top = 99.3
+offset_right = 1691.5
+offset_bottom = 980.7
+color = Color(1, 1, 1, 0.39)
+
+[node name="Title" type="Label" parent="Pause"]
+layout_mode = 0
+offset_left = 431.5
+offset_top = 300.0
+offset_right = 1031.5
+offset_bottom = 380.0
+theme_override_fonts/font = ExtResource("4_hd3ao")
+theme_override_font_sizes/font_size = 48
+text = "Game is Paused"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Resume" type="Button" parent="Pause"]
+layout_mode = 0
+offset_left = 601.5
+offset_top = 410.0
+offset_right = 861.5
+offset_bottom = 474.0
+theme_override_fonts/font = ExtResource("4_hd3ao")
+theme_override_font_sizes/font_size = 36
+text = "Resume"
+
+[node name="Ending" type="ColorRect" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 1)
+
+[node name="Message" type="Label" parent="Ending"]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 253.0
+offset_bottom = 23.0
+theme_override_fonts/font = ExtResource("4_hd3ao")
+theme_override_font_sizes/font_size = 48
+text = "Thank you for playing our Demo!"
+horizontal_alignment = 1
+vertical_alignment = 1

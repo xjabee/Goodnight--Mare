@@ -1,0 +1,21 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/game.gd" id="1_yqjtg"]
+[ext_resource type="Texture2D" path="res://assets/ui/circle.png" id="2_lnu2h"]
+
+[node name="Game" type="CanvasLayer"]
+process_mode = 3
+layer = 10
+script = ExtResource("1_yqjtg")
+
+[node name="Circle" type="TextureRect" parent="."]
+modulate = Color(0, 0, 0, 1)
+texture_filter = 2
+offset_left = -253.0
+offset_top = -673.0
+offset_right = 2173.0
+offset_bottom = 1753.0
+pivot_offset = Vector2(1213, 1213)
+mouse_filter = 2
+texture = ExtResource("2_lnu2h")
+expand_mode = 1

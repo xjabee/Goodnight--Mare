@@ -1,0 +1,19 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/courage_orb.gd" id="1_ylrd8"]
+[ext_resource type="Texture2D" path="res://assets/sprites/courage.png" id="2_q71oa"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_5kq57"]
+radius = 16.0
+
+[node name="CourageOrb" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_ylrd8")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+scale = Vector2(0.32, 0.32)
+texture = ExtResource("2_q71oa")
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_5kq57")
