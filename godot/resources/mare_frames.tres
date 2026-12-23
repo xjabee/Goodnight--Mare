@@ -193,7 +193,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_kfci2")
 }],
-"loop": true,
+"loop": false,
 "name": &"fall",
 "speed": 10.0
 }, {
@@ -285,4 +285,15 @@ animations = [{
 "loop": true,
 "name": &"run",
 "speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6mny6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kfci2")
+}],
+"loop": true,
+"name": &"wall_slide",
+"speed": 5.0
 }]
