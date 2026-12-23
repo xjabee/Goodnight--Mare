@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/editor/level_editor.gd" id="1_lvled"]
+
+[node name="LevelEditor" type="Node2D"]
+physics_interpolation_mode = 2
+script = ExtResource("1_lvled")

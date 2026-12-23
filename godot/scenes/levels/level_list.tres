@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="LevelList" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_list.gd" id="1_lvlst"]
+
+[resource]
+script = ExtResource("1_lvlst")
+paths = Array[String](["res://scenes/levels/stage_1.tscn", "res://scenes/levels/stage_2.tscn", "res://scenes/levels/stage_3.tscn", "res://scenes/levels/boss_stage.tscn"])
