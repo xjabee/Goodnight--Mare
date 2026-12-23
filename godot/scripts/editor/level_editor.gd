@@ -7,8 +7,6 @@ extends Node2D
 enum Tool { SELECT, WALLS, TILES, DEATH_ZONE, OBJECT }
 
 const CELL := Units.PX
-const TILE_SCALE := 4.0
-const MIN_LEVEL := Vector2i(46, 26)
 const MAX_BRUSH := 9
 const PAN_SPEED := 1400.0
 const ZOOM_STEP := 1.2
@@ -36,7 +34,6 @@ const OBJECTS := {
 		scene = "res://scenes/end_zone.tscn", parent = "",
 		rect = Rect2(-32, -64, 64, 128), color = Color(0.4, 0.7, 1)},
 }
-const PLAYER_SCENE := "res://scenes/player.tscn"
 const PLAYER_RECT := Rect2(-20, -36, 40, 70)
 
 const LAYERS := {
@@ -114,6 +111,12 @@ var _new_name := LineEdit.new()
 var _new_width := SpinBox.new()
 var _new_height := SpinBox.new()
 var _remove_dialog := ConfirmationDialog.new()
+var _share_dialog := FileDialog.new()
+var _open_dialog := FileDialog.new()
+var _import_dialog := ConfirmationDialog.new()
+var _import_replace_button: Button
+## The level read from a shared file, waiting for the player's choice.
+var _imported := {}
 var _restore_button: Button
 var _restore_dialog := ConfirmationDialog.new()
 
@@ -159,6 +162,12 @@ func _notification(what: int) -> void:
 #region Level loading, saving and testing
 
 func open_level(path: String, look_at_point := Vector2.INF) -> void:
+	# The edit state lets Godot save only what differs from each object's own scene.
+	var scene: PackedScene = load(path)
+	_show_level(scene.instantiate(_edit_state(PackedScene.GEN_EDIT_STATE_MAIN)), path, look_at_point)
+
+
+func _show_level(new_level: Level, path: String, look_at_point := Vector2.INF) -> void:
 	selected = null
 	_overrides.clear()
 	_undo.clear_history()
@@ -167,8 +176,7 @@ func open_level(path: String, look_at_point := Vector2.INF) -> void:
 		_holder.remove_child(level)
 		level.free()
 	_path = path
-	# The edit state lets Godot save only what differs from each object's own scene.
-	level = (load(path) as PackedScene).instantiate(_edit_state(PackedScene.GEN_EDIT_STATE_MAIN))
+	level = new_level
 	_holder.add_child(level)
 	level.player.camera.enabled = false
 	var background: ColorRect = level.get_node("Background")
@@ -209,7 +217,7 @@ func save() -> bool:
 			return false
 	var warning := ""
 	if level.find_children("*", "BossSlime").is_empty() \
-			and not objects().any(func(n: Node2D) -> bool: return _type_of(n) == "Portal"):
+			and not objects().any(func(n: Node2D) -> bool: return type_of(n) == "Portal"):
 		warning = ". It has no portal or boss, so it can't be finished"
 	_say("Saved %s%s" % [_path.get_file(), warning])
 	return true
@@ -273,62 +281,30 @@ func _restore_overrides() -> void:
 
 
 func _create_level(file_name: String, size: Vector2i) -> void:
+	var data := LevelFile.blank(file_name, size)
+	var pixels := Vector2(size) * CELL
+	var floor_y := (size.y - 4) * CELL
+	data.player = Vector2(CELL * 5.0, floor_y - 34.0)
+	data.objects = [{type = "Portal", position = Vector2(pixels.x - CELL * 3.0, floor_y - 64.0), properties = {}}]
+	data.death_zones = [Rect2(-pixels.x * 0.5, pixels.y + CELL * 7.0, pixels.x * 2.0, CELL * 2.0)]
+	var root := LevelFile.build(data, _edit_state(PackedScene.GEN_EDIT_STATE_INSTANCE))
+	# An empty room: walls and ceiling 2 thick, floor 4 thick.
+	var walls: TileMapLayer = root.get_node("Walls")
+	var room := Rect2i(2, 2, size.x - 4, size.y - 6)
+	for y in size.y:
+		for x in size.x:
+			if not room.has_point(Vector2i(x, y)):
+				walls.set_cell(Vector2i(x, y), WallTiles.SOURCE, Vector2i.ONE)
+	for cell in walls.get_used_cells():
+		walls.set_cell(cell, WallTiles.SOURCE, WallTiles.pick(walls, cell, Rect2i(Vector2i.ZERO, size)))
+	if _add_level(root, file_name):
+		_say("Created %s. It plays after the level you had open" % _path.get_file())
+
+
+## Saves a newly built level, puts it after the current one and opens it.
+func _add_level(root: Node2D, file_name: String) -> bool:
 	DirAccess.make_dir_recursive_absolute(Game.save_dir())
 	var path := Game.save_dir() + file_name + ".tscn"
-	var pixels := Vector2(size) * CELL
-	var root := Node2D.new()
-	root.name = file_name.to_pascal_case()
-	root.add_to_group("level", true)
-	root.set_script(load("res://scripts/level.gd"))
-	root.camera_bounds = Rect2(Vector2.ZERO, pixels)
-
-	var darkness := CanvasModulate.new()
-	darkness.name = "Darkness"
-	darkness.color = Color(0.001, 0.001, 0.001)
-	root.add_child(darkness)
-	var background := ColorRect.new()
-	background.name = "Background"
-	background.size = pixels
-	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	background.color = Color(0.0627451, 0.0627451, 0.050980393)
-	root.add_child(background)
-
-	var bounds := Rect2i(Vector2i.ZERO, size)
-	for layer_name: String in ["DecorationBack", "DecorationFront", "Walls"]:
-		var layer := TileMapLayer.new()
-		layer.name = layer_name
-		layer.scale = Vector2.ONE * TILE_SCALE
-		layer.tile_set = load("res://resources/tileset.tres")
-		root.add_child(layer)
-		if layer_name == "Walls":
-			# An empty room: walls and ceiling 2 thick, floor 4 thick.
-			var room := Rect2i(2, 2, size.x - 4, size.y - 6)
-			for y in size.y:
-				for x in size.x:
-					if not room.has_point(Vector2i(x, y)):
-						layer.set_cell(Vector2i(x, y), WallTiles.SOURCE, Vector2i.ONE)
-			for cell in layer.get_used_cells():
-				layer.set_cell(cell, WallTiles.SOURCE, WallTiles.pick(layer, cell, bounds))
-
-	var zone := _new_death_zone_area()
-	root.add_child(zone)
-	var pit := _new_death_shape(Vector2(pixels.x * 2.0, CELL * 2.0))
-	pit.position = Vector2(pixels.x * 0.5, pixels.y + CELL * 8.0)
-	zone.add_child(pit)
-
-	var floor_y := (size.y - 4) * CELL
-	var portal: Node2D = (load(OBJECTS["Portal"].scene) as PackedScene).instantiate()
-	portal.name = "EndZone"
-	portal.position = Vector2(pixels.x - CELL * 3.0, floor_y - 64.0)
-	root.add_child(portal)
-	var player: Node2D = (load(PLAYER_SCENE) as PackedScene).instantiate()
-	player.position = Vector2(CELL * 5.0, floor_y - 34.0)
-	root.add_child(player)
-	root.add_child((load("res://scenes/hud.tscn") as PackedScene).instantiate())
-	for child in root.get_children():
-		child.owner = root
-	pit.owner = root
-
 	var packed := PackedScene.new()
 	var error := packed.pack(root)
 	root.free()
@@ -336,12 +312,75 @@ func _create_level(file_name: String, size: Vector2i) -> void:
 		error = ResourceSaver.save(packed, path)
 	if error != OK:
 		_say("Could not create %s: %s" % [path.get_file(), error_string(error)])
-		return
+		return false
 	packed.take_over_path(path)
 	Game.levels.paths.insert(_level_index() + 1, path)
-	if _save_list():
-		open_level(path)
-		_say("Created %s. It plays after the level you had open" % path.get_file())
+	if not _save_list():
+		return false
+	open_level(path)
+	return true
+
+
+func _ask_share() -> void:
+	_finish_drag()
+	_share_dialog.current_dir = OS.get_system_dir(OS.SYSTEM_DIR_DESKTOP)
+	_share_dialog.current_file = _path.get_file().get_basename() + "." + LevelFile.EXTENSION
+	_share_dialog.popup_centered(Vector2i(1200, 800))
+
+
+## Writes the level as it is now, saved or not, to a file that can be sent.
+func share(path: String) -> bool:
+	if path.get_extension() != LevelFile.EXTENSION:
+		path += "." + LevelFile.EXTENSION
+	var data := LevelFile.describe(level, _path.get_file().get_basename(), area.size, objects())
+	var error := LevelFile.write(path, data)
+	if error != OK:
+		_say("Could not write %s: %s" % [path.get_file(), error_string(error)])
+		return false
+	_say("Saved %s. Send that file, and open it with Import" % path)
+	return true
+
+
+func ask_import(path: String) -> void:
+	_imported = LevelFile.read(path)
+	if _imported.has("error"):
+		_say("Could not import %s: %s" % [path.get_file(), _imported.error])
+		return
+	if not _imported.name.is_valid_ascii_identifier():
+		_imported.name = "shared_level"
+	_imported.name = _imported.name.to_lower()
+	var existing := _listed_level(_imported.name)
+	_import_dialog.dialog_text = "Import %s?" % _imported.name
+	_import_replace_button.visible = existing != ""
+	_import_replace_button.text = "Replace %s" % _imported.name
+	confirm_unsaved(_import_dialog.popup_centered)
+
+
+## Path of the level with this name in the game, or "".
+func _listed_level(level_name: String) -> String:
+	for path in Game.levels.paths:
+		if path.get_file().get_basename() == level_name:
+			return path
+	return ""
+
+
+func _import_as_new() -> void:
+	var file_name: String = _imported.name
+	var number := 2
+	while _level_exists(file_name):
+		file_name = "%s_%d" % [_imported.name, number]
+		number += 1
+	_imported.name = file_name
+	if _add_level(LevelFile.build(_imported, _edit_state(PackedScene.GEN_EDIT_STATE_INSTANCE)), file_name):
+		_say("Imported as %s. It plays after the level you had open" % file_name)
+
+
+## Shows the imported level in place of the old one. Nothing is overwritten until Save.
+func _import_over_existing() -> void:
+	var path := _listed_level(_imported.name)
+	_show_level(LevelFile.build(_imported, _edit_state(PackedScene.GEN_EDIT_STATE_INSTANCE)), path)
+	_saved_version = -1
+	_say("Imported over %s. Look it over, then Save to keep it" % path.get_file())
 
 
 func _level_index() -> int:
@@ -442,7 +481,7 @@ func _process(delta: float) -> void:
 
 func _typing() -> bool:
 	return _unsaved_dialog.visible or _new_dialog.visible or _remove_dialog.visible \
-			or _restore_dialog.visible
+			or _restore_dialog.visible or _share_dialog.visible or _open_dialog.visible or _import_dialog.visible
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -764,20 +803,20 @@ func preview_texture() -> Dictionary:
 func objects() -> Array[Node2D]:
 	var found: Array[Node2D] = []
 	for child in level.get_children():
-		if _type_of(child):
+		if type_of(child):
 			found.append(child)
 		elif child is Node2D:
 			for inner in child.get_children():
-				if _type_of(inner):
+				if type_of(inner):
 					found.append(inner)
 	return found
 
 
 ## Name of the object type, or "" if the node is not an editable object.
-func _type_of(node: Node) -> String:
+static func type_of(node: Node) -> String:
 	if node is CollisionShape2D:
 		return "Death zone" if node.shape is RectangleShape2D and node.get_parent().name == "DeathZone" else ""
-	if node.scene_file_path == PLAYER_SCENE:
+	if node.scene_file_path == LevelFile.PLAYER_SCENE:
 		return "Player start"
 	for type: String in OBJECTS:
 		if OBJECTS[type].scene == node.scene_file_path:
@@ -786,13 +825,13 @@ func _type_of(node: Node) -> String:
 
 
 func object_label(node: Node2D) -> String:
-	return _type_of(node)
+	return type_of(node)
 
 
 func object_color(node: Node2D) -> Color:
 	if node is CollisionShape2D:
 		return DEATH_COLOR
-	var type := _type_of(node)
+	var type := type_of(node)
 	return OBJECTS[type].color if OBJECTS.has(type) else Color.WHITE
 
 
@@ -800,8 +839,8 @@ func object_rect(node: Node2D) -> Rect2:
 	var rect := PLAYER_RECT
 	if node is CollisionShape2D:
 		rect = (node.shape as RectangleShape2D).get_rect()
-	elif OBJECTS.has(_type_of(node)):
-		rect = OBJECTS[_type_of(node)].rect
+	elif OBJECTS.has(type_of(node)):
+		rect = OBJECTS[type_of(node)].rect
 	return Rect2(rect.position + node.global_position, rect.size)
 
 
@@ -827,35 +866,18 @@ func _place(type: String, at: Vector2) -> Node2D:
 
 
 func _place_death_zone(rect: Rect2) -> void:
-	var shape := _new_death_shape(rect.size)
+	var shape := LevelFile.new_death_shape(rect.size)
 	var zone := _container("DeathZone")
 	shape.position = rect.get_center() - zone.position
 	_add_with_undo("Place death zone", shape, zone)
 	selected = shape
 
 
-func _new_death_zone_area() -> Area2D:
-	var zone := Area2D.new()
-	zone.name = "DeathZone"
-	zone.collision_layer = 0
-	zone.collision_mask = 6
-	zone.set_script(load("res://scripts/death_zone.gd"))
-	return zone
-
-
-func _new_death_shape(size: Vector2) -> CollisionShape2D:
-	var shape := CollisionShape2D.new()
-	shape.name = "Shape1"
-	shape.shape = RectangleShape2D.new()
-	shape.shape.size = size
-	return shape
-
-
 ## Finds or adds the node that groups objects of one kind.
 func _container(container_name: String) -> Node2D:
 	var node: Node2D = level.get_node_or_null(container_name)
 	if node == null:
-		node = _new_death_zone_area() if container_name == "DeathZone" else Node2D.new()
+		node = LevelFile.new_death_zone_area() if container_name == "DeathZone" else Node2D.new()
 		node.name = container_name
 		_insert(node, level, level.player.get_index())
 	return node
@@ -907,7 +929,7 @@ func _drag_selected(snap: bool) -> void:
 
 
 func _flip_selected() -> void:
-	if selected == null or _type_of(selected) != "Portal":
+	if selected == null or type_of(selected) != "Portal":
 		_say("Select a portal to mirror it")
 		return
 	_undo.create_action("Mirror portal")
@@ -1045,6 +1067,9 @@ func _build_ui() -> void:
 	bar.add_child(VSeparator.new())
 	_save_button = _button(bar, "Save", "Ctrl+S", save)
 	_save_button.custom_minimum_size.x = 100
+	_button(bar, "Share...", "Save this level to a file you can send to someone", _ask_share)
+	_button(bar, "Import...", "Open a level file someone sent you. You can also drop it on the window", func() -> void:
+		_open_dialog.popup_centered(Vector2i(1200, 800)))
 	_undo_button = _button(bar, "Undo", "Ctrl+Z", _undo_last)
 	_redo_button = _button(bar, "Redo", "Ctrl+Y", _redo)
 	bar.add_child(VSeparator.new())
@@ -1137,6 +1162,29 @@ func _build_dialogs(root: Control) -> void:
 	_restore_dialog.confirmed.connect(_restore_original)
 	root.add_child(_restore_dialog)
 
+	for dialog: FileDialog in [_share_dialog, _open_dialog]:
+		dialog.access = FileDialog.ACCESS_FILESYSTEM
+		dialog.use_native_dialog = true
+		dialog.add_filter("*." + LevelFile.EXTENSION, "GoodNight, Mare level")
+		root.add_child(dialog)
+	_share_dialog.file_mode = FileDialog.FILE_MODE_SAVE_FILE
+	_share_dialog.file_selected.connect(func(path: String) -> void:
+		if share(path):
+			OS.shell_show_in_file_manager(path))
+	_open_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+	_open_dialog.file_selected.connect(ask_import)
+	get_window().files_dropped.connect(func(files: PackedStringArray) -> void:
+		if is_inside_tree() and not _typing():
+			ask_import(files[0]))
+	_import_dialog.title = "Import level"
+	_import_dialog.ok_button_text = "Add as new level"
+	_import_replace_button = _import_dialog.add_button("Replace", true, "replace")
+	_import_dialog.confirmed.connect(_import_as_new)
+	_import_dialog.custom_action.connect(func(_action: StringName) -> void:
+		_import_dialog.hide()
+		_import_over_existing())
+	root.add_child(_import_dialog)
+
 	_new_dialog.title = "New level"
 	_new_dialog.ok_button_text = "Create"
 	var form := GridContainer.new()
@@ -1144,11 +1192,11 @@ func _build_dialogs(root: Control) -> void:
 	_new_dialog.add_child(form)
 	_new_name.custom_minimum_size.x = 300
 	_new_name.text_changed.connect(_check_new_name)
-	_new_width.min_value = MIN_LEVEL.x
-	_new_width.max_value = 500
+	_new_width.min_value = LevelFile.MIN_SIZE.x
+	_new_width.max_value = LevelFile.MAX_SIZE.x
 	_new_width.value = 120
-	_new_height.min_value = MIN_LEVEL.y
-	_new_height.max_value = 200
+	_new_height.min_value = LevelFile.MIN_SIZE.y
+	_new_height.max_value = LevelFile.MAX_SIZE.y
 	_new_height.value = 48
 	for row: Array in [["File name", _new_name], ["Width in tiles", _new_width], ["Height in tiles", _new_height]]:
 		var label := Label.new()

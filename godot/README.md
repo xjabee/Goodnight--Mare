@@ -43,8 +43,18 @@ order is in `scenes/levels/level_list.tres`, so commit both.
 
 In the standalone .exe the editor saves to `%APPDATA%\Godot\app_userdata\GoodNight, Mare\levels`
 instead, and the game plays those copies from then on, even after a new build. Restore
-goes back to the built-in version of a level. To bring a level made there into the
-project, copy its `.tscn` into `scenes/levels/` and pick "Put back" in the level menu.
+goes back to the built-in version of a level. To move a level to another computer or into
+the project, share it.
+
+### Sharing levels
+
+**Share...** saves the open level to a `.marelevel` file, with any unsaved changes. The
+other person opens it with **Import...** or drops it on the editor window, in the .exe or
+the project. They can add it as a new level or replace the one with the same name. A
+replaced level is only overwritten when they save.
+
+These files hold data only, never code, so they are safe to open. Don't pass `.tscn`
+files around instead: those can contain scripts.
 
 ## Where things went
 
